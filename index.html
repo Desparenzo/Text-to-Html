@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML File Saver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-3xl glass-panel rounded-2xl shadow-xl p-6 md:p-8">
+        <header class="mb-6 text-center">
+            <h1 class="text-2xl font-bold text-slate-800">HTML File Saver</h1>
+            <p class="text-slate-500 text-sm">Paste your code, rename, and download as a .html file.</p>
+        </header>
+
+        <div class="space-y-4">
+            <!-- Filename Input -->
+            <div>
+                <label for="filename" class="block text-sm font-medium text-slate-700 mb-1">File Name</label>
+                <div class="flex gap-2">
+                    <input 
+                        type="text" 
+                        id="filename" 
+                        placeholder="index" 
+                        class="flex-1 px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    >
+                    <span class="flex items-center text-slate-400 font-mono">.html</span>
+                </div>
+            </div>
+
+            <!-- HTML Editor Area -->
+            <div>
+                <label for="htmlInput" class="block text-sm font-medium text-slate-700 mb-1">HTML Code</label>
+                <textarea 
+                    id="htmlInput" 
+                    rows="12" 
+                    placeholder="Paste your <html> code here..."
+                    class="w-full px-4 py-3 font-mono text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all bg-white"
+                ></textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                <button 
+                    onclick="downloadHTML()" 
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-md active:scale-[0.98]"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download .html File
+                </button>
+                <button 
+                    onclick="clearAll()" 
+                    class="sm:w-32 bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium py-3 px-6 rounded-lg transition-colors active:scale-[0.98]"
+                >
+                    Clear
+                </button>
+            </div>
+        </div>
+
+        <!-- Notification Box -->
+        <div id="statusMsg" class="mt-4 hidden p-3 rounded-lg text-center text-sm font-medium"></div>
+    </div>
+
+    <script>
+        function showStatus(msg, isError = false) {
+            const status = document.getElementById('statusMsg');
+            status.textContent = msg;
+            status.className = `mt-4 p-3 rounded-lg text-center text-sm font-medium ${isError ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'}`;
+            status.classList.remove('hidden');
+            setTimeout(() => status.classList.add('hidden'), 3000);
+        }
+
+        function downloadHTML() {
+            const code = document.getElementById('htmlInput').value;
+            let filename = document.getElementById('filename').value.trim();
+
+            if (!code) {
+                showStatus("Please paste some HTML code first.", true);
+                return;
+            }
+
+            // Default filename if empty
+            if (!filename) {
+                filename = "index";
+            }
+
+            // Ensure filename doesn't have multiple extensions
+            if (filename.toLowerCase().endsWith('.html')) {
+                filename = filename.substring(0, filename.length - 5);
+            }
+
+            try {
+                // Create a Blob with UTF-8 encoding
+                const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
+                
+                // Create download link
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `${filename}.html`;
+                
+                // Append to body, click, and cleanup
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showStatus("Download started!");
+            } catch (err) {
+                showStatus("Error generating file.", true);
+                console.error(err);
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('htmlInput').value = '';
+            document.getElementById('filename').value = '';
+            document.getElementById('statusMsg').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
+
