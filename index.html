@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,128 +6,361 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HTML File Saver</title>
     <script src="https://cdn.tailwindcss.com"></script>
+
     <style>
         body {
             background-color: #f8fafc;
         }
+
         .glass-panel {
             background: rgba(255, 255, 255, 0.8);
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.3);
         }
+
+        .toggle {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            background: #cbd5e1;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .toggle::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: 0.3s;
+        }
+
+        .toggle.active {
+            background: #2563eb;
+        }
+
+        .toggle.active::after {
+            transform: translateX(22px);
+        }
+
+        textarea {
+            resize: vertical;
+        }
     </style>
 </head>
+
 <body class="min-h-screen flex items-center justify-center p-4">
 
-    <div class="w-full max-w-3xl glass-panel rounded-2xl shadow-xl p-6 md:p-8">
-        <header class="mb-6 text-center">
-            <h1 class="text-2xl font-bold text-slate-800">HTML File Saver</h1>
-            <p class="text-slate-500 text-sm">Paste your code, rename, and download as a .html file.</p>
-        </header>
+<div class="w-full max-w-3xl glass-panel rounded-2xl shadow-xl p-6 md:p-8">
 
-        <div class="space-y-4">
-            <!-- Filename Input -->
-            <div>
-                <label for="filename" class="block text-sm font-medium text-slate-700 mb-1">File Name</label>
-                <div class="flex gap-2">
-                    <input 
-                        type="text" 
-                        id="filename" 
-                        placeholder="index" 
-                        class="flex-1 px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                    >
-                    <span class="flex items-center text-slate-400 font-mono">.html</span>
-                </div>
-            </div>
+    <header class="mb-6 text-center">
+        <h1 class="text-2xl font-bold text-slate-800">
+            HTML File Saver
+        </h1>
+        <p class="text-slate-500 text-sm">
+            Write HTML, add JavaScript and download your file.
+        </p>
+    </header>
 
-            <!-- HTML Editor Area -->
-            <div>
-                <label for="htmlInput" class="block text-sm font-medium text-slate-700 mb-1">HTML Code</label>
-                <textarea 
-                    id="htmlInput" 
-                    rows="12" 
-                    placeholder="Paste your <html> code here..."
-                    class="w-full px-4 py-3 font-mono text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all bg-white"
-                ></textarea>
-            </div>
+    <div class="space-y-5">
 
-            <!-- Action Buttons -->
-            <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                <button 
-                    onclick="downloadHTML()" 
-                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-md active:scale-[0.98]"
+        <!-- Filename -->
+        <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">
+                File Name
+            </label>
+
+            <div class="flex gap-2">
+                <input
+                    type="text"
+                    id="filename"
+                    placeholder="index"
+                    class="flex-1 px-4 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    Download .html File
-                </button>
-                <button 
-                    onclick="clearAll()" 
-                    class="sm:w-32 bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium py-3 px-6 rounded-lg transition-colors active:scale-[0.98]"
-                >
-                    Clear
-                </button>
+
+                <span class="flex items-center text-slate-400 font-mono">
+                    .html
+                </span>
             </div>
         </div>
 
-        <!-- Notification Box -->
-        <div id="statusMsg" class="mt-4 hidden p-3 rounded-lg text-center text-sm font-medium"></div>
+        <!-- HTML Editor -->
+        <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">
+                HTML Code
+            </label>
+
+            <textarea
+                id="htmlInput"
+                rows="12"
+                placeholder="Paste your HTML code here..."
+                class="w-full px-4 py-3 font-mono text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            ></textarea>
+        </div>
+
+        <!-- JavaScript Toggle -->
+        <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200">
+
+            <div>
+                <div class="font-semibold text-slate-700">
+                    JavaScript
+                </div>
+
+                <div class="text-xs text-slate-500" id="jsStatus">
+                    Disabled
+                </div>
+            </div>
+
+            <button
+                type="button"
+                id="jsToggle"
+                class="toggle"
+                aria-label="Toggle JavaScript"
+                aria-pressed="false"
+                onclick="toggleJavaScript()"
+            ></button>
+
+        </div>
+
+        <!-- JavaScript Editor -->
+        <div id="jsContainer" class="hidden">
+
+            <label class="block text-sm font-medium text-slate-700 mb-1">
+                JavaScript Code
+            </label>
+
+            <textarea
+                id="jsInput"
+                rows="8"
+                placeholder="console.log('Hello World!');"
+                class="w-full px-4 py-3 font-mono text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            ></textarea>
+
+            <p class="text-xs text-slate-400 mt-1">
+                JavaScript will automatically be wrapped in script tags.
+            </p>
+
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+
+            <button
+                onclick="downloadHTML()"
+                class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors shadow-md"
+            >
+                Download HTML
+            </button>
+
+            <button
+                onclick="previewHTML()"
+                class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
+            >
+                Preview
+            </button>
+
+            <button
+                onclick="clearAll()"
+                class="sm:w-24 bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium py-3 px-6 rounded-lg"
+            >
+                Clear
+            </button>
+
+        </div>
+
     </div>
 
-    <script>
-        function showStatus(msg, isError = false) {
-            const status = document.getElementById('statusMsg');
-            status.textContent = msg;
-            status.className = `mt-4 p-3 rounded-lg text-center text-sm font-medium ${isError ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'}`;
-            status.classList.remove('hidden');
-            setTimeout(() => status.classList.add('hidden'), 3000);
+    <!-- Status -->
+    <div
+        id="statusMsg"
+        class="mt-4 hidden p-3 rounded-lg text-center text-sm font-medium"
+    ></div>
+
+</div>
+
+<script>
+
+    let javascriptEnabled = false;
+
+    // JavaScript ON/OFF
+    function toggleJavaScript() {
+
+        javascriptEnabled = !javascriptEnabled;
+
+        const toggle = document.getElementById("jsToggle");
+        const container = document.getElementById("jsContainer");
+        const status = document.getElementById("jsStatus");
+
+        toggle.classList.toggle("active", javascriptEnabled);
+
+        toggle.setAttribute("aria-pressed", javascriptEnabled);
+
+        container.classList.toggle("hidden", !javascriptEnabled);
+
+        status.textContent = javascriptEnabled ? "Enabled" : "Disabled";
+        status.style.color = javascriptEnabled ? "#2563eb" : "#64748b";
+
+    }
+
+    // Notification
+    function showStatus(message, isError = false) {
+
+        const status = document.getElementById("statusMsg");
+
+        status.textContent = message;
+
+        status.className =
+            "mt-4 p-3 rounded-lg text-center text-sm font-medium " +
+            (isError
+                ? "bg-red-50 text-red-600"
+                : "bg-green-50 text-green-600");
+
+        setTimeout(() => {
+            status.classList.add("hidden");
+        }, 3000);
+
+    }
+
+    // Build final HTML
+    function buildHTML() {
+
+        let html = document.getElementById("htmlInput").value;
+
+        const js = document.getElementById("jsInput").value;
+
+        if (!javascriptEnabled || !js.trim()) {
+            return html;
         }
 
-        function downloadHTML() {
-            const code = document.getElementById('htmlInput').value;
-            let filename = document.getElementById('filename').value.trim();
+        const script = "\n<script>\n" + js + "\n<\/script>\n";
 
-            if (!code) {
-                showStatus("Please paste some HTML code first.", true);
-                return;
-            }
+        // Insert before closing body tag
+        if (/<\/body\s*>/i.test(html)) {
 
-            // Default filename if empty
-            if (!filename) {
-                filename = "index";
-            }
+            return html.replace(
+                /<\/body\s*>/i,
+                script + "</body>"
+            );
 
-            // Ensure filename doesn't have multiple extensions
-            if (filename.toLowerCase().endsWith('.html')) {
-                filename = filename.substring(0, filename.length - 5);
-            }
-
-            try {
-                // Create a Blob with UTF-8 encoding
-                const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
-                
-                // Create download link
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.download = `${filename}.html`;
-                
-                // Append to body, click, and cleanup
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                
-                showStatus("Download started!");
-            } catch (err) {
-                showStatus("Error generating file.", true);
-                console.error(err);
-            }
         }
 
-        function clearAll() {
-            document.getElementById('htmlInput').value = '';
-            document.getElementById('filename').value = '';
-            document.getElementById('statusMsg').classList.add('hidden');
+        // Otherwise insert before closing HTML tag
+        if (/<\/html\s*>/i.test(html)) {
+
+            return html.replace(
+                /<\/html\s*>/i,
+                script + "</html>"
+            );
+
         }
-    </script>
+
+        return html + script;
+
+    }
+
+    // Download
+    function downloadHTML() {
+
+        const code = document.getElementById("htmlInput").value;
+
+        if (!code.trim()) {
+            showStatus("Please enter HTML code first.", true);
+            return;
+        }
+
+        let filename = document.getElementById("filename").value.trim();
+
+        if (!filename) filename = "index";
+
+        filename = filename
+            .replace(/\.html$/i, "")
+            .replace(/[\\/:*?"<>|]/g, "_");
+
+        const finalHTML = buildHTML();
+
+        try {
+
+            const blob = new Blob(
+                [finalHTML],
+                { type: "text/html;charset=utf-8" }
+            );
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = filename + ".html";
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            showStatus("HTML file downloaded successfully!");
+
+        } catch (error) {
+
+            showStatus("Error generating file.", true);
+            console.error(error);
+
+        }
+
+    }
+
+    // Preview
+    function previewHTML() {
+
+        const code = document.getElementById("htmlInput").value;
+
+        if (!code.trim()) {
+            showStatus("Please enter HTML code first.", true);
+            return;
+        }
+
+        const finalHTML = buildHTML();
+
+        const blob = new Blob(
+            [finalHTML],
+            { type: "text/html;charset=utf-8" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const preview = window.open(url, "_blank");
+
+        if (!preview) {
+            URL.revokeObjectURL(url);
+            showStatus("Popup blocked. Allow popups to preview.", true);
+            return;
+        }
+
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    }
+
+    // Clear everything
+    function clearAll() {
+
+        document.getElementById("htmlInput").value = "";
+        document.getElementById("jsInput").value = "";
+        document.getElementById("filename").value = "";
+
+        if (javascriptEnabled) {
+            toggleJavaScript();
+        }
+
+        document.getElementById("statusMsg").classList.add("hidden");
+
+    }
+
+</script>
+
 </body>
 </html>
-
